@@ -1,0 +1,2 @@
+2026-10-01T10:06:00Z monitor WARN worker CPU=99% sustained=15m queue_depth=12000
+Impact: job completion latency exceeds SLO for 15 minutes.

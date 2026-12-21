@@ -1,0 +1,378 @@
+[
+  {
+    "id": "database_error",
+    "title": "PostgreSQL connection timeout",
+    "source": "Database",
+    "log_file": "database_error.txt",
+    "analysis": {
+      "incident_type": "DATABASE_CONNECTIVITY",
+      "severity": "HIGH",
+      "summary": "Checkout cannot establish a PostgreSQL connection and reports sustained failures.",
+      "observed_evidence": [
+        "connection timed out",
+        "checkout requests failing continuously for 10 minutes"
+      ],
+      "probable_root_cause": "A network path or firewall rule may block database traffic. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "A network path or firewall rule may block database traffic.",
+        "The database listener may be unavailable or the configured endpoint may be incorrect."
+      ],
+      "missing_information": [
+        "Database service and listener status.",
+        "Connectivity observations from the application network and recent network changes."
+      ],
+      "technical_explanation": "A connection timeout means the client did not establish a connection within its deadline. It does not prove a database crash or identify which network component failed.",
+      "recommended_actions": [
+        {
+          "description": "Inspect database service health and listener status in existing monitoring.",
+          "risk": "READ_ONLY",
+          "rationale": "Establish whether the database is available before considering a change."
+        },
+        {
+          "description": "Review the hostname, port, route, and security-group rules with the service owner.",
+          "risk": "READ_ONLY",
+          "rationale": "Compare the configured path against the intended architecture without exposing credentials."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "http_500_error",
+    "title": "HTTP 500 server error",
+    "source": "Application",
+    "log_file": "http_500_error.txt",
+    "analysis": {
+      "incident_type": "HTTP_SERVER_ERROR",
+      "severity": "MEDIUM",
+      "summary": "One report request failed with an application exception.",
+      "observed_evidence": [
+        "GET /reports returned 500",
+        "ValueError: invalid report date"
+      ],
+      "probable_root_cause": "Invalid date input may not have been handled by the report endpoint. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "Invalid date input may not have been handled by the report endpoint.",
+        "A recent code change may have introduced a date parsing regression."
+      ],
+      "missing_information": [
+        "Sanitized request parameters and the relevant stack trace.",
+        "Deployment timing and frequency of similar failures."
+      ],
+      "technical_explanation": "HTTP 500 reports a server-side failure. The ValueError points toward date handling, but the log alone does not identify the responsible code path.",
+      "recommended_actions": [
+        {
+          "description": "Review the sanitized stack trace and date validation logic.",
+          "risk": "READ_ONLY",
+          "rationale": "Identify the failing code path and expected input format."
+        },
+        {
+          "description": "Reproduce the failure with synthetic inputs in a development environment.",
+          "risk": "READ_ONLY",
+          "rationale": "Investigate without changing the production service."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "api_timeout",
+    "title": "Upstream API timeout",
+    "source": "Application",
+    "log_file": "api_timeout.txt",
+    "analysis": {
+      "incident_type": "API_TIMEOUT",
+      "severity": "MEDIUM",
+      "summary": "An inventory API request exceeded its configured deadline.",
+      "observed_evidence": [
+        "request exceeded deadline of 5000ms"
+      ],
+      "probable_root_cause": "The upstream service may be slow or overloaded. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "The upstream service may be slow or overloaded.",
+        "A network delay or overly short deadline may have caused the timeout."
+      ],
+      "missing_information": [
+        "Upstream latency and error metrics.",
+        "Request volume, retry behavior, and timeout configuration."
+      ],
+      "technical_explanation": "A deadline exceedance identifies a slow or incomplete request, but it does not distinguish upstream processing time from network delay.",
+      "recommended_actions": [
+        {
+          "description": "Compare client latency with upstream service metrics for the same interval.",
+          "risk": "READ_ONLY",
+          "rationale": "Find where delay occurs before changing timeouts."
+        },
+        {
+          "description": "Review retry and timeout settings for this dependency.",
+          "risk": "READ_ONLY",
+          "rationale": "Unbounded retries could worsen an overload."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "authentication_error",
+    "title": "Authentication failure",
+    "source": "Application",
+    "log_file": "authentication_error.txt",
+    "analysis": {
+      "incident_type": "AUTHENTICATION_FAILURE",
+      "severity": "MEDIUM",
+      "summary": "A request was rejected because its token was reported expired.",
+      "observed_evidence": [
+        "Token validation failed: token expired"
+      ],
+      "probable_root_cause": "The client may be using an expired access token. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "The client may be using an expired access token.",
+        "Clock skew may affect token expiry validation."
+      ],
+      "missing_information": [
+        "Token expiry metadata with the token value removed.",
+        "Client refresh behavior and server clock synchronization."
+      ],
+      "technical_explanation": "An expired-token message supports an authentication problem. It does not establish credential theft or a service-wide authentication outage.",
+      "recommended_actions": [
+        {
+          "description": "Inspect token expiry metadata without copying or sharing the token.",
+          "risk": "READ_ONLY",
+          "rationale": "Confirm expiry while keeping credentials private."
+        },
+        {
+          "description": "Review refresh-flow errors and clock synchronization status.",
+          "risk": "READ_ONLY",
+          "rationale": "Distinguish refresh failures from clock-related validation errors."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "permission_denied",
+    "title": "File permission denied",
+    "source": "Server",
+    "log_file": "permission_denied.txt",
+    "analysis": {
+      "incident_type": "PERMISSION_DENIED",
+      "severity": "MEDIUM",
+      "summary": "An export worker was denied access to an output path.",
+      "observed_evidence": [
+        "PermissionError: [Errno 13] Permission denied"
+      ],
+      "probable_root_cause": "The worker identity may lack required path permissions. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "The worker identity may lack required path permissions.",
+        "A mount policy or security policy may restrict access."
+      ],
+      "missing_information": [
+        "Effective worker identity and path ownership.",
+        "Mount mode and security-policy audit events."
+      ],
+      "technical_explanation": "Access denial can result from filesystem permissions or additional security controls. Broadly opening permissions would hide the cause and increase exposure.",
+      "recommended_actions": [
+        {
+          "description": "Inspect the effective service identity, ownership, and mount permissions.",
+          "risk": "READ_ONLY",
+          "rationale": "Locate the minimum missing permission."
+        },
+        {
+          "description": "If confirmed necessary, change only the required path permission after owner approval.",
+          "risk": "CHANGE_REQUIRES_REVIEW",
+          "rationale": "Permission changes can expose data; use least privilege and an approved rollback plan."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "memory_error",
+    "title": "Out-of-memory termination",
+    "source": "Cloud",
+    "log_file": "memory_error.txt",
+    "analysis": {
+      "incident_type": "OUT_OF_MEMORY",
+      "severity": "CRITICAL",
+      "summary": "Checkout reports memory-related container termination and complete service unavailability.",
+      "observed_evidence": [
+        "reason=OOMKilled",
+        "all checkout replicas unavailable"
+      ],
+      "probable_root_cause": "Memory demand may exceed container limits. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "Memory demand may exceed container limits.",
+        "A memory leak or a sudden workload increase may have exhausted memory."
+      ],
+      "missing_information": [
+        "Memory usage trend, configured limits, and recent deployments.",
+        "Replica restart history and traffic changes."
+      ],
+      "technical_explanation": "OOMKilled explicitly indicates memory-related termination. The stated loss of all replicas supports critical impact; the log does not prove a memory leak.",
+      "recommended_actions": [
+        {
+          "description": "Review memory metrics, limits, and recent deployment changes.",
+          "risk": "READ_ONLY",
+          "rationale": "Differentiate capacity pressure from a possible leak."
+        },
+        {
+          "description": "Consider a controlled restart only after an incident lead reviews recovery and evidence capture.",
+          "risk": "CHANGE_REQUIRES_REVIEW",
+          "rationale": "A restart can lose in-flight work and evidence and may not resolve the cause."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "resource_exhaustion",
+    "title": "Sustained CPU saturation",
+    "source": "Server",
+    "log_file": "resource_exhaustion.txt",
+    "analysis": {
+      "incident_type": "RESOURCE_EXHAUSTION",
+      "severity": "HIGH",
+      "summary": "Workers show sustained CPU saturation with a growing job backlog.",
+      "observed_evidence": [
+        "CPU=99% sustained=15m queue_depth=12000",
+        "job completion latency exceeds SLO"
+      ],
+      "probable_root_cause": "Incoming workload may exceed available CPU capacity. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "Incoming workload may exceed available CPU capacity.",
+        "A runaway task or inefficient computation may consume CPU."
+      ],
+      "missing_information": [
+        "Per-process CPU metrics and job arrival rates.",
+        "Recent workload or deployment changes."
+      ],
+      "technical_explanation": "CPU saturation and a queue backlog support resource pressure, but do not identify which task or code path is responsible.",
+      "recommended_actions": [
+        {
+          "description": "Review per-process CPU metrics and compare job arrival and completion rates.",
+          "risk": "READ_ONLY",
+          "rationale": "Find the bottleneck before stopping any worker."
+        },
+        {
+          "description": "Do not terminate a suspected runaway process without incident-lead approval and a recovery plan.",
+          "risk": "POTENTIALLY_DESTRUCTIVE",
+          "rationale": "Termination may lose in-flight jobs or data; preserve evidence first."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "dns_error",
+    "title": "DNS resolution failure",
+    "source": "Server",
+    "log_file": "dns_error.txt",
+    "analysis": {
+      "incident_type": "DNS_FAILURE",
+      "severity": "MEDIUM",
+      "summary": "The client could not resolve the cache hostname.",
+      "observed_evidence": [
+        "Name or service not known: cache.example.com"
+      ],
+      "probable_root_cause": "The hostname or DNS record may be incorrect or absent. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "The hostname or DNS record may be incorrect or absent.",
+        "The configured resolver may be unavailable or misconfigured."
+      ],
+      "missing_information": [
+        "Resolver configuration and DNS response details from the affected environment.",
+        "Recent hostname or DNS-record changes."
+      ],
+      "technical_explanation": "Name resolution failed before a connection could be established. This does not prove the cache server itself is down.",
+      "recommended_actions": [
+        {
+          "description": "Review the configured hostname and DNS records.",
+          "risk": "READ_ONLY",
+          "rationale": "Confirm the intended name before investigating service health."
+        },
+        {
+          "description": "Inspect resolver health and recent DNS change history.",
+          "risk": "READ_ONLY",
+          "rationale": "Separate resolver issues from missing records."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "tls_error",
+    "title": "TLS certificate validation failure",
+    "source": "Application",
+    "log_file": "tls_error.txt",
+    "analysis": {
+      "incident_type": "TLS_ERROR",
+      "severity": "HIGH",
+      "summary": "Payment API connections are failing certificate validation.",
+      "observed_evidence": [
+        "certificate verify failed: certificate has expired",
+        "every payment API connection has failed for 5 minutes"
+      ],
+      "probable_root_cause": "The presented certificate may have expired. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "The presented certificate may have expired.",
+        "An incorrect system clock or an unexpected intermediary certificate may affect validation."
+      ],
+      "missing_information": [
+        "Presented certificate validity dates and chain.",
+        "Affected client clock and certificate rotation history."
+      ],
+      "technical_explanation": "The TLS client reports an expiry problem. The certificate chain and system time must be inspected before attributing the failure to a specific endpoint certificate.",
+      "recommended_actions": [
+        {
+          "description": "Inspect certificate dates, chain, and the affected client clock.",
+          "risk": "READ_ONLY",
+          "rationale": "Confirm which certificate or clock is responsible."
+        },
+        {
+          "description": "Renew the affected certificate through the approved rotation procedure if expiry is confirmed.",
+          "risk": "CHANGE_REQUIRES_REVIEW",
+          "rationale": "Certificate changes require owner review and verification; do not disable TLS validation."
+        }
+      ],
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "missing_environment_variable",
+    "title": "Missing configuration variable",
+    "source": "Application",
+    "log_file": "missing_environment_variable.txt",
+    "analysis": {
+      "incident_type": "CONFIGURATION_ERROR",
+      "severity": "LOW",
+      "summary": "A local development application cannot start without its database configuration.",
+      "observed_evidence": [
+        "required environment variable DATABASE_URL is missing",
+        "local development startup only"
+      ],
+      "probable_root_cause": "The local environment may not define DATABASE_URL. This hypothesis is unconfirmed.",
+      "possible_root_causes": [
+        "The local environment may not define DATABASE_URL.",
+        "The intended environment file may not have been loaded."
+      ],
+      "missing_information": [
+        "Environment-file location and startup configuration.",
+        "Whether the variable is present, without revealing its value."
+      ],
+      "technical_explanation": "The explicit missing-variable error points to configuration availability. No database connectivity attempt or production impact is established.",
+      "recommended_actions": [
+        {
+          "description": "Check whether the required variable is defined in the intended local environment.",
+          "risk": "READ_ONLY",
+          "rationale": "Check presence only; never print the credential value."
+        },
+        {
+          "description": "Update the local environment configuration using an approved development credential.",
+          "risk": "CHANGE_REQUIRES_REVIEW",
+          "rationale": "Keep secrets out of Git and verify the target is the development environment."
+        }
+      ],
+      "confidence": 0.8
+    }
+  }
+]

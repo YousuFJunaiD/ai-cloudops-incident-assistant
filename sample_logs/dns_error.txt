@@ -1,0 +1,2 @@
+2026-10-01T10:07:00Z client ERROR socket.gaierror: [Errno -2] Name or service not known: cache.example.com
+Impact: one cache lookup failed; scope unknown.

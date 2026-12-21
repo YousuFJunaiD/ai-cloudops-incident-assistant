@@ -1,0 +1,2 @@
+2026-10-01T10:09:00Z local-dev ERROR ConfigurationError: required environment variable DATABASE_URL is missing
+Impact: local development startup only; no shared or production service affected.

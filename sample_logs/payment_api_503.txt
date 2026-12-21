@@ -1,0 +1,5 @@
+2026-10-01T10:00:00Z payment-api ERROR POST /payments returned HTTP 503 Service Unavailable request_id=synthetic-pay-001
+2026-10-01T10:00:00Z payment-api ERROR upstream payment-gateway.example.test timed out after 5000ms
+2026-10-01T10:00:01Z payment-api WARN retry budget exhausted after 3 attempts
+Impact: payment requests failing continuously for 8 minutes; account and catalog endpoints responding.
+Unknown: upstream health, network connectivity, and recent configuration changes have not been checked.

@@ -1,0 +1,2 @@
+2026-10-01T10:05:00Z cluster ERROR service=checkout container reason=OOMKilled exit_code=137
+Impact: all checkout replicas unavailable; 100% of checkout requests failing.

@@ -1,0 +1,2 @@
+2026-10-01T10:04:00Z worker ERROR PermissionError: [Errno 13] Permission denied: /var/app/reports/output.csv
+Impact: one export failed; application health checks pass.

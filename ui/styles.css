@@ -1,0 +1,35 @@
+:root { --ops-navy: #13283f; --ops-teal: #087f8c; --ops-muted: #526479; }
+.stApp { background: #f6f8fb; }
+.stMainBlockContainer { max-width: 1440px; padding-top: 2rem; padding-bottom: 3rem; }
+h1, h2, h3 { color: var(--ops-navy); letter-spacing: -.025em; }
+h1 { font-size: clamp(1.8rem, 3vw, 2.65rem) !important; }
+h2 { font-size: 1.5rem !important; }
+h3 { font-size: 1.2rem !important; }
+[data-testid="stSidebar"] { background: #edf2f7; border-right: 1px solid #d8e1eb; }
+[data-testid="stVerticalBlockBorderWrapper"] > div { border-radius: 12px; }
+[data-testid="stMetric"] { background: white; border: 1px solid #d8e1eb; border-radius: 12px; padding: 1rem; height: 100%; }
+[data-testid="stMetricValue"] { font-size: 1.55rem; overflow-wrap: anywhere; }
+[data-testid="stMetricValue"] > div { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+[data-testid="stMetricLabel"] { min-height: 2.6rem; }
+[data-testid="stMetricLabel"] [data-testid="stMarkdownContainer"], [data-testid="stMetricLabel"] p { white-space: normal; overflow: visible; text-overflow: clip; }
+textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: .9rem !important; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #087f8c !important; outline-offset: 3px; }
+.ops-eyebrow { color: #087482; font-size: .75rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 .4rem; }
+.ops-subtitle { color: #526479; font-size: 1.1rem; margin: -.6rem 0 1rem; }
+.ops-status { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.ops-pill { background: #e9eef5; color: #233c55; border: 1px solid #cbd7e4; border-radius: 20px; padding: .25rem .7rem; font-size: .8rem; }
+.ops-pill.ready { background: #e0f4ed; color: #145c45; border-color: #acd7c7; }
+.ops-pill.warning { background: #fff2da; color: #784b08; border-color: #e9cc96; }
+.ops-summary { border-left: 4px solid #087f8c; background: #eaf5f6; padding: 1.15rem 1.3rem; border-radius: 0 10px 10px 0; color: #173a47; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ops-step { display: flex; align-items: center; gap: .65rem; margin: 1.4rem 0 .8rem; color: #13283f; font-size: 1.1rem; font-weight: 700; }
+.ops-step span { display: inline-grid; place-items: center; background: #13283f; color: #fff; border-radius: 50%; width: 1.7rem; height: 1.7rem; font-size: .8rem; }
+.ops-empty { text-align: center; padding: 2rem; border: 1px dashed #b6c6d8; border-radius: 12px; color: #526479; background: white; }
+.ops-flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin: 1rem 0; }
+.ops-flow div { background: white; border: 1px solid #d8e1eb; padding: 1rem; border-radius: 10px; color: #233c55; }
+.ops-flow b { display: block; color: #087482; margin-bottom: .3rem; }
+.ops-severity { border-radius: 6px; padding: .3rem .65rem; display: inline-block; font-size: .8rem; font-weight: 700; margin-top: .5rem; }
+.ops-severity.low { background: #dff3e9; color: #19513c; }
+.ops-severity.medium { background: #fff1cc; color: #714b00; }
+.ops-severity.high { background: #ffe4d1; color: #87370b; }
+.ops-severity.critical { background: #ffe0e5; color: #8e1731; }
+@media (max-width: 850px) { .stMainBlockContainer { padding: 1rem; } .ops-flow { grid-template-columns: 1fr; } }

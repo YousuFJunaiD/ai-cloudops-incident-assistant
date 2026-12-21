@@ -1,0 +1,11 @@
+.venv
+.venv.offloaded-backup/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+.streamlit/secrets.toml
+evaluation/results/

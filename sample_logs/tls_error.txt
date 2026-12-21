@@ -1,0 +1,2 @@
+2026-10-01T10:08:00Z payment ERROR SSLCertVerificationError: certificate verify failed: certificate has expired
+Impact: every payment API connection has failed for 5 minutes.

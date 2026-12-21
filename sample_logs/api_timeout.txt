@@ -1,0 +1,2 @@
+2026-10-01T10:02:00Z gateway ERROR upstream inventory.example.com request exceeded deadline of 5000ms
+Impact: one inventory lookup failed; total affected requests unknown.

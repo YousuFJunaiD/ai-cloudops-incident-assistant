@@ -1,0 +1,3 @@
+2026-10-01T10:03:00Z auth WARN GET /profile returned 401
+Token validation failed: token expired
+Impact: one session affected; no wider impact confirmed.
